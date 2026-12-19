@@ -5,15 +5,32 @@ import pickle
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 
 
 
 st.set_page_config(page_title="Plotting demo")
+st.set_page_config(page_title="Analytics", layout="wide")
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+st.html(os.path.join(BASE, 'style.css'))
+OLIVE = ['#3F4A2C', '#5B6B3A', '#8A9A5B', '#A7B08A', '#C9CDB4', '#6B705C', '#B5A27A']
+OLIVE_SCALE = ['#E3E5D8', '#A7B08A', '#5B6B3A', '#2E3620']
 
 st.title('Analytics')
+st.markdown("""
+<div class="page-hero">
+  <div class="circle"></div>
+  <div class="content">
+    <h1>Analytics</h1>
+    <p>Explore how prices change across Gurgaon by location, size, BHK and property type.</p>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
-new_df = pd.read_csv('Dataset/data_viz1.csv')
-feature_text = pickle.load(open('Dataset/feature_text.pkl', 'rb'))
+
+new_df = pd.read_csv(os.path.join(BASE, 'Dataset', 'data_viz1.csv'))
+feature_text = pickle.load(open(os.path.join(BASE, 'Dataset', 'feature_text.pkl'), 'rb'))
 
 group_df = new_df.groupby('sector')[['price','price_per_sqft','built_up_area','latitude','longitude']].mean()
 
