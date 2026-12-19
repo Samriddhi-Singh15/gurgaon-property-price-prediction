@@ -3,9 +3,13 @@ import pickle
 import pandas as pd
 import numpy as np
 import joblib
+import os
+import plotly.express as px
 
 st.set_page_config(page_title="Viz Demo")
 
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+st.html(os.path.join(BASE, 'style.css'))
 
 with open ('df.pkl','rb') as file:
     df=pickle.load(file)
@@ -14,7 +18,15 @@ pipeline = joblib.load('pipeline.pkl')
 
 
 
-st.header('Enter your input')
+st.markdown("""
+<div class="page-hero">
+  <div class="circle"></div>
+  <div class="content">
+    <h1>Price Predictor</h1>
+    <p>Enter the property details to get an estimated price range.</p>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
 property_type=st.selectbox('Property Type',['flat','house'])
 sector=st.selectbox('Sector',sorted(df['sector'].unique().tolist()))
@@ -69,5 +81,28 @@ if st.button('Predict'):
     high=base_price+0.22
 
     #display
-    st.text("the price of flat is between {} Cr and {} Cr".format(round(low,2),round(high,2)))
+    left, right = st.columns([1, 1.3])
+    with left:
+        st.markdown(
+            f"""
+        <div class="result">
+          <div class="label">Estimated price</div>
+          <div class="price">₹ {base_price:.2f} Cr</div>
+          <div class="range">Between <b>₹{round(low, 2)} Cr</b> and <b>₹{round(high, 2)} Cr</b></div>
+        </div>
+        """, unsafe_allow_html=True
+        )
+    with right:
+        same = df[(df['sector'] == sector) & (df['property_type'] == property_type)]
+        if len(same) >= 3:
+            fig = px.histogram(same, x='price', nbins=20, color_discrete_sequence=['#A7B08A'],
+                               title=f'Other {property_type}s in {sector}')
+            fig.add_vline(x=base_price, line_color='#3F4A2C', line_width=3, annotation_text='Your estimate')
+            fig.update_layout(height=300, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
+            st.plotly_chart(fig, use_container_width=True)
+            st.caption(f'Compares your estimate with {len(same)} real {property_type} listings in {sector}. '
+                       'The chart changes when you change the sector or property type (flat or house).')
+        else:
+            st.info(f'Not enough {property_type} listings in {sector} to compare.')
 #property_type	sector	bedRoom	bathroom	balcony	agePossession	built_up_area	servant room	store room	furnishing_type	luxury_category	floor_category
+
