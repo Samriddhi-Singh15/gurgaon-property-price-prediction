@@ -9,6 +9,8 @@
 
 **Live demo:** https://gurgaon-property-sam.streamlit.app
 
+📄 Full documentation: [docs/Gurgaon_Property_Analytics_Documentation.pdf](docs/Gurgaon_Property_Analytics_Documentation.pdf)
+
 <!-- Add a screenshot: upload one to assets/ and uncomment the line below -->
 <!-- ![App home page](assets/home.png) -->
 
